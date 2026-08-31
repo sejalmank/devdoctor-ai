@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevDoctor AI — Find bugs. Ship better code.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --surface:#12161e;
+    --surface-2:#181d27;
+    --border:#242a35;
+    --border-soft:#1c212b;
+    --text:#e9ebef;
+    --text-dim:#9299a8;
+    --text-faint:#5c6270;
+    --mint:#3ecf8e;
+    --mint-dim:#2a8f63;
+    --amber:#e8a33d;
+    --red:#e2564f;
+    --blue:#5b9df9;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  ::selection{background:var(--mint);color:#06110c;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  a{text-decoration:none;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+
+  /* ============ NAV ============ */
+  nav{
+    border-bottom:1px solid var(--border-soft);
+    position:sticky;top:0;background:rgba(10,13,18,.85);backdrop-filter:blur(10px);z-index:10;
+  }
+  .nav-row{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1120px;margin:0 auto;}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--text);}
+  .logo .ic{
+    width:28px;height:28px;border-radius:8px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);
+    display:flex;align-items:center;justify-content:center;color:var(--mint);font-size:14px;
+  }
+  .logo span{color:var(--mint);}
+  .nav-links{display:flex;align-items:center;gap:32px;}
+  .nav-links a{color:var(--text-dim);font-size:13.5px;font-weight:500;}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{display:flex;align-items:center;gap:14px;}
+  .btn-ghost{
+    border:1px solid var(--border);background:var(--surface);color:var(--text-dim);
+    padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  @media(max-width:760px){.nav-links{display:none;}}
+
+  /* ============ HERO ============ */
+  .hero{padding:88px 24px 60px;}
+  .hero-grid{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:start;max-width:1120px;margin:0 auto;}
+  @media(max-width:920px){.hero-grid{grid-template-columns:1fr;}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--mint);font-weight:600;
+    border:1px solid var(--mint-dim);background:rgba(62,207,142,.07);
+    padding:6px 13px;border-radius:99px;margin-bottom:24px;
+  }
+  .eyebrow .pip{width:5px;height:5px;border-radius:50%;background:var(--mint);}
+
+  h1.headline{font-size:52px;font-weight:800;line-height:1.08;letter-spacing:-0.025em;margin:0 0 22px;}
+  h1.headline .accent{color:var(--mint);}
+  @media(max-width:560px){h1.headline{font-size:38px;}}
+
+  .hero-sub{font-size:16.5px;color:var(--text-dim);line-height:1.6;max-width:480px;margin:0 0 32px;}
+
+  .hero-actions{display:flex;align-items:center;gap:22px;margin-bottom:48px;}
+  .btn-primary{
+    background:var(--mint);color:#06120c;border:none;border-radius:10px;
+    padding:14px 26px;font-weight:700;font-size:14.5px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);
+  }
+  .btn-primary:hover{background:#4de0a0;}
+  .btn-text{
+    background:none;border:none;color:var(--text-dim);font-size:14.5px;font-weight:600;
+    cursor:pointer;display:flex;align-items:center;gap:8px;font-family:var(--sans);
+  }
+  .btn-text:hover{color:var(--text);}
+  .btn-text .play{
+    width:26px;height:26px;border-radius:50%;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text-dim);
+  }
+
+  .stat-row{display:flex;gap:44px;}
+  .stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:800;color:var(--text);}
+  .stat span{font-size:12.5px;color:var(--text-faint);}
+
+  /* ============ TERMINAL CARD ============ */
+  .term-card{
+    border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.6);
+  }
+  .term-head{
+    display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--border-soft);
+    background:var(--surface-2);
+  }
+  .term-head .dot{width:9px;height:9px;border-radius:50%;}
+  .term-body{padding:20px 22px 24px;}
+  .term-scan{font-family:var(--mono);font-size:12.5px;color:var(--text-faint);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .term-scan .pip{width:5px;height:5px;border-radius:50%;background:var(--mint);animation:blink 1.4s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+  .term-line{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:13px;padding:8px 0;border-top:1px solid var(--border-soft);}
+  .term-line:first-of-type{border-top:none;}
+  .term-line .l{display:flex;align-items:center;gap:9px;color:var(--text-dim);}
+  .term-line .l .ic{font-size:12px;}
+  .term-line .v{color:var(--text);font-weight:600;}
+  .t-ok .ic{color:var(--mint);}
+  .t-warn .ic{color:var(--amber);}
+  .t-warn .v{color:var(--amber);}
+
+  .term-score{margin-top:18px;padding-top:18px;border-top:1px solid var(--border-soft);}
+  .term-score-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
+  .term-score-top .lbl{font-family:var(--mono);font-size:11.5px;color:var(--text-faint);letter-spacing:.05em;text-transform:uppercase;}
+  .term-score-top .num{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--mint);}
+  .term-pulse svg{width:100%;height:36px;display:block;}
+  .term-pulse path{fill:none;stroke:var(--mint);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;}
+
+  /* ============ UPLOAD ============ */
+  .upload-section{padding:20px 24px 90px;}
+  .upload-card{
+    max-width:640px;margin:0 auto;border:1px solid var(--mint-dim);border-radius:18px;
+    background:radial-gradient(ellipse 500px 200px at 50% 0%, rgba(62,207,142,.08), transparent 65%), var(--surface);
+    padding:48px 40px;text-align:center;
+  }
+  .upload-icon{
+    width:52px;height:52px;border-radius:14px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:var(--mint);font-size:22px;
+  }
+  .upload-card h3{font-size:21px;font-weight:800;margin:0 0 8px;}
+  .upload-card p{font-size:14px;color:var(--text-dim);margin:0 0 26px;}
+  .dropzone{
+    border:1.5px dashed var(--border);border-radius:12px;padding:22px;margin-bottom:18px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .file-btn{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .file-status{font-family:var(--mono);font-size:12px;color:var(--text-faint);}
+  .accept-note{font-size:12px;color:var(--text-faint);margin-bottom:22px;}
+  .accept-note b{color:var(--amber);font-weight:600;}
+
+  .select-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px;font-size:13px;color:var(--text-dim);}
+  .select-row select{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    padding:7px 10px;border-radius:7px;font-family:var(--sans);font-size:13px;
+  }
+  .upload-card .btn-primary{width:100%;justify-content:center;padding:14px;font-size:14.5px;margin-bottom:14px;}
+  .upload-card .btn-text{margin:0 auto;}
+
+  /* ============ FEATURES ============ */
+  .features{padding:20px 24px 100px;}
+  .features-head{text-align:center;max-width:520px;margin:0 auto 48px;}
+  .features-head h2{font-size:32px;font-weight:800;margin:0 0 12px;letter-spacing:-0.02em;}
+  .features-head p{color:var(--text-dim);font-size:15px;margin:0;}
+  .feature-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto;
+  }
+  @media(max-width:760px){.feature-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.feature-grid{grid-template-columns:1fr;}}
+  .feature-card{
+    border:1px solid var(--border);border-radius:14px;background:var(--surface);
+    padding:26px 24px;transition:border-color .15s;
+  }
+  .feature-card:hover{border-color:var(--mint-dim);}
+  .feature-icon{
+    width:38px;height:38px;border-radius:10px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.25);
+    display:flex;align-items:center;justify-content:center;color:var(--mint);font-size:17px;margin-bottom:16px;
+  }
+  .feature-card h4{font-size:15.5px;font-weight:700;margin:0 0 8px;}
+  .feature-card p{font-size:13px;color:var(--text-dim);line-height:1.55;margin:0;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-row">
+    <div class="logo"><span class="ic">◆</span>DevDoctor <span>AI</span></div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="/docs" class="nav-link">Docs</a>
+       <a href="https://github.com/YOUR_USERNAME/YOUR_REPOSITORY"
+           target="_blank"
+           class="nav-link">
+            GitHub
+        </a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow"><span class="pip"></span>AI-Powered Python Analysis</div>
+      <h1 class="headline">Find bugs.<br>Improve quality.<br><span class="accent">Ship better code.</span></h1>
+      <p class="hero-sub">DevDoctor AI scans your Python project for bugs, security issues, complexity, and maintainability — full diagnostic in seconds, not sprints.</p>
+      <div class="hero-actions">
+        <a href="#analyze" class="analyze-btn">
+    ⚡ Analyze Now
+</a>
+        <button class="btn-text"><span class="play">▶</span>Watch demo</button>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>10K+</b><span>Projects scanned</span></div>
+        <div class="stat"><b>95%</b><span>Detection accuracy</span></div>
+        <div class="stat"><b>1 sec</b><span>Average scan</span></div>
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-head">
+        <span class="dot" style="background:#e2564f;"></span>
+        <span class="dot" style="background:#e8a33d;"></span>
+        <span class="dot" style="background:#3ecf8e;"></span>
+      </div>
+      <div class="term-body">
+        <div class="term-scan"><span class="pip"></span>scanning testproject/ ...</div>
+
+        <div class="term-line t-ok"><span class="l"><span class="ic">✓</span>Python files</span><span class="v">32</span></div>
+        <div class="term-line t-ok"><span class="l"><span class="ic">✓</span>Functions parsed</span><span class="v">118</span></div>
+        <div class="term-line t-ok"><span class="l"><span class="ic">✓</span>Classes parsed</span><span class="v">17</span></div>
+        <div class="term-line t-warn"><span class="l"><span class="ic">▲</span>Security issues</span><span class="v">4</span></div>
+        <div class="term-line t-warn"><span class="l"><span class="ic">▲</span>Code smells</span><span class="v">2</span></div>
+
+        <div class="term-score">
+          <div class="term-score-top">
+            <span class="lbl">Health Score</span>
+            <span class="num">92<span style="font-size:15px;color:var(--text-faint);">/100</span></span>
+          </div>
+          <div class="term-pulse">
+            <svg viewBox="0 0 300 36" preserveAspectRatio="none">
+              <path d="M0,18 L60,18 L70,18 L78,4 L86,32 L94,14 L102,18 L170,18 L180,18 L188,10 L196,26 L204,18 L300,18"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="analyze" class="upload-section">
+
+    <div class="upload-card">
+
+        <button type="button" class="upload-icon" onclick="scrollToTop()">
+    ↑
+</button>
+
+        <h3>Drag &amp; drop your project</h3>
+
+        <p>
+            Upload a ZIP containing your Python project.
+            Maximum file size 50MB.
+        </p>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+
+            <div class="dropzone">
+
+                <input
+                    type="file"
+                    id="zipFile"
+                    name="file"
+                    accept=".zip"
+                    hidden
+                    onchange="document.getElementById('fileName').textContent = this.files.length ? this.files[0].name : 'No file selected';"
+                >
+
+                <button
+                    type="button"
+                    class="file-btn"
+                    onclick="document.getElementById('zipFile').click()"
+                >
+                    📁 Choose ZIP file
+                </button>
+
+                <span id="fileName">No file selected</span>
+
+            </div>
+
+            <p class="accept-note">
+                <b>⚠</b> Only .zip files are accepted
+            </p>
+
+            <div class="select-row">
+
+                <span>Target structure:</span>
+
+                <select name="framework">
+                    <option value="flask">Flask</option>
+                    <option value="django">Django</option>
+                    <option value="fastapi">FastAPI</option>
+                </select>
+
+            </div>
+
+            <button type="submit" class="btn-primary">
+                🔍 Analyze Project
+            </button>
+
+        </form>
+
+        <button
+    type="submit"
+    name="action"
+    value="structure"
+    class="btn-text"
+    style="justify-content:center;"
+>
+    Check ZIP structure only, skip analysis →
+</button>
+
+    </div>
+
+</section>
+
+<section id="features">
+  <div class="features-head">
+    <h2>Everything you need</h2>
+    <p>Powerful AI-driven analysis to improve your code quality — no setup required.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🛡</div>
+      <h4>Security Scan</h4>
+      <p>Detect dangerous code patterns and known vulnerabilities before they ship.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💚</div>
+      <h4>Health Score</h4>
+      <p>One instant score that summarizes overall code quality and risk.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗺</div>
+      <h4>Architecture Map</h4>
+      <p>See how your project structure compares to framework best practices.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+</script>
+
+</body>
+</html>

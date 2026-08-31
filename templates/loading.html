@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DevDoctor AI | Analyzing...</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+
+height:100vh;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:
+radial-gradient(circle at top left,#2563eb33,transparent 35%),
+radial-gradient(circle at bottom right,#06b6d433,transparent 30%),
+linear-gradient(135deg,#020617,#0f172a,#111827);
+
+overflow:hidden;
+
+}
+
+/* Blobs */
+
+.blob{
+
+position:absolute;
+border-radius:50%;
+filter:blur(120px);
+opacity:.45;
+
+}
+
+.blob1{
+
+width:400px;
+height:400px;
+background:#2563eb;
+top:-120px;
+left:-120px;
+
+}
+
+.blob2{
+
+width:350px;
+height:350px;
+background:#06b6d4;
+bottom:-100px;
+right:-100px;
+
+}
+
+/* Card */
+
+.card{
+
+width:550px;
+
+background:rgba(255,255,255,.06);
+
+backdrop-filter:blur(20px);
+
+border:1px solid rgba(255,255,255,.08);
+
+border-radius:25px;
+
+padding:45px;
+
+text-align:center;
+
+color:white;
+
+box-shadow:0 20px 60px rgba(0,0,0,.35);
+
+}
+
+/* Title */
+
+.card h1{
+
+font-size:38px;
+
+margin-bottom:15px;
+
+color:#38bdf8;
+
+}
+
+.card p{
+
+color:#cbd5e1;
+
+margin-bottom:35px;
+
+}
+
+/* Loader */
+
+.loader{
+
+width:90px;
+height:90px;
+
+margin:auto;
+
+border-radius:50%;
+
+border:7px solid rgba(255,255,255,.15);
+
+border-top:7px solid #38bdf8;
+
+animation:spin 1s linear infinite;
+
+margin-bottom:35px;
+
+}
+
+@keyframes spin{
+
+100%{
+
+transform:rotate(360deg);
+
+}
+
+}
+
+/* Typing */
+
+#typing{
+
+height:35px;
+
+font-size:20px;
+
+font-weight:600;
+
+color:#38bdf8;
+
+margin-bottom:35px;
+
+}
+
+/* Progress */
+
+.progress{
+
+width:100%;
+
+height:12px;
+
+background:#1e293b;
+
+border-radius:50px;
+
+overflow:hidden;
+
+}
+
+.progress span{
+
+display:block;
+
+height:100%;
+
+width:0%;
+
+background:linear-gradient(90deg,#2563eb,#38bdf8);
+
+animation:loading 10s linear forwards;
+
+}
+
+@keyframes loading{
+
+0%{width:0%;}
+
+100%{width:100%;}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="card">
+
+<h1>🩺 DevDoctor AI</h1>
+
+<p>Please wait while we analyze your project...</p>
+
+<div class="loader"></div>
+
+<div id="typing"></div>
+
+<div class="progress">
+<span></span>
+</div>
+
+</div>
+
+<script>
+
+const messages=[
+
+"Scanning Python files...",
+"Checking syntax...",
+"Finding security issues...",
+"Detecting code smells...",
+"Running AI Fix Engine...",
+"Improving code quality...",
+"Generating health score...",
+"Creating analysis report...",
+"Almost Done..."
+
+];
+
+let i=0;
+
+const typing=document.getElementById("typing");
+
+function changeText(){
+
+typing.innerHTML=messages[i];
+
+i++;
+
+if(i<messages.length){
+
+setTimeout(changeText,1200);
+
+}
+
+}
+
+changeText();
+
+</script>
+
+</body>
+</html>

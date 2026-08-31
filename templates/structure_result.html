@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DevDoctor AI - Structure Validation</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='result.css') }}">
+
+</head>
+
+<body>
+
+    <div class="page-header">
+
+    <a href="javascript:history.back()" class="back-btn">
+        ← Back to Report
+    </a>
+
+    </div>
+
+<!-- AI Structure Validation -->
+
+<div class="structure-card">
+
+    <h3>🔍 AI Structure Validation</h3>
+
+    <div class="framework-card">
+
+    <div class="framework-icon">
+
+        {% if framework == "flask" %}
+            🧪
+        {% elif framework == "django" %}
+            🌿
+        {% elif framework == "fastapi" %}
+            ⚡
+        {% else %}
+            🐍
+        {% endif %}
+
+    </div>
+
+    <div class="framework-info">
+
+        <span class="framework-label">
+            DETECTED BACKEND
+        </span>
+
+        <h2>
+
+            {% if framework == "flask" %}
+                Flask
+            {% elif framework == "django" %}
+                Django
+            {% elif framework == "fastapi" %}
+                FastAPI
+            {% else %}
+                Python
+            {% endif %}
+
+        </h2>
+
+        <p>
+            DevDoctor AI automatically detected your project backend and validated the project structure.
+        </p>
+
+    </div>
+
+</div>
+    
+    <div class="structure-grid">
+
+    <!-- Current Project Structure -->
+    <div class="structure-card">
+
+        <h3>
+            <i class="fas fa-folder-open"></i>
+            Current Project Structure
+        </h3>
+
+        <div class="project-tree">
+
+            {% for item in stats.project_tree %}
+
+            <div class="tree-item"
+                    style="--indent: {{ item.padding }}px;">
+
+                {% if item.type=="folder" %}
+                    📁 {{ item.name }}
+                {% else %}
+                    📄 {{ item.name }}
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="structure-card">
+
+    <h3>
+        <i class="fas fa-sitemap"></i>
+        Recommended {{ framework|capitalize }} Structure
+    </h3>
+
+    <div class="project-tree">
+
+        <div class="tree-folder">
+            📁 {{ project_name }}
+        </div>
+
+        {% for item in structure_comparison %}
+
+            <div class="tree-child">
+
+                {% if item.exists %}
+                    ✅
+                {% else %}
+                    ❌
+                {% endif %}
+
+                {% if item.type=="folder" %}
+                    📁
+                {% else %}
+                    📄
+                {% endif %}
+
+                {{ item.name }}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+    </div>
+
+
+<div class="structure-status">
+
+ {% if structure_score >= 90 %}
+
+<div class="success-box">
+
+    <h3>✅ Excellent Structure</h3>
+
+    <p>
+        Your uploaded ZIP follows the recommended
+        {{ framework|capitalize }} structure.
+    </p>
+
+</div>
+
+{% elif structure_score >= 60 %}
+
+<div class="warning-box">
+
+    <h3>⚠ Good Structure</h3>
+
+    <p>
+        Your project is mostly correct.
+        Some recommended files or folders are missing.
+    </p>
+
+</div>
+
+{% else %}
+
+{% endif %}
+
+</div>
+
+{% if structure_explanations %}
+
+<div class="ai-explanation">
+
+<h3>💡 AI Explanation</h3>
+
+{% for exp in structure_explanations %}
+
+<div class="explanation-card">
+
+<h4>❌ {{ exp.title }}</h4>
+
+
+<p>
+<b>Why is this important?</b>
+</p>
+
+<p>
+{{ exp.why }}
+</p>
+
+
+<p>
+<b>Suggested Fix:</b>
+</p>
+
+<p>
+{{ exp.fix }}
+</p>
+
+
+</div>
+
+{% endfor %}
+
+
+</div>
+
+{% endif %}
+
+<div class="validation-success">
+
+    <h4>✅ Structure Verified</h4>
+
+    <p>
+        DevDoctor AI verified that your project follows the recommended
+        {{ framework|capitalize }} project structure.
+    </p>
+
+</div>
+
+</body>
+
+</html>

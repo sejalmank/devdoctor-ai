@@ -1,0 +1,43 @@
+# Python
+pycache/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Environment Variables
+.env
+.env.local
+
+# Flask
+instance/
+*.log
+
+# Uploaded / Extracted Files
+uploads/
+extracted/
+
+# Generated Reports
+reports/*.json
+reports/*.zip
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / Distribution
+build/
+dist/
+*.egg-info/
