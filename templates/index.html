@@ -169,9 +169,9 @@
   .features-head h2{font-size:32px;font-weight:800;margin:0 0 12px;letter-spacing:-0.02em;}
   .features-head p{color:var(--text-dim);font-size:15px;margin:0;}
   .feature-grid{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1120px;margin:0 auto;
   }
-  @media(max-width:760px){.feature-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:920px){.feature-grid{grid-template-columns:repeat(2,1fr);}}
   @media(max-width:520px){.feature-grid{grid-template-columns:1fr;}}
   .feature-card{
     border:1px solid var(--border);border-radius:14px;background:var(--surface);
@@ -217,7 +217,7 @@
         <button class="btn-text"><span class="play">▶</span>Watch demo</button>
       </div>
       <div class="stat-row">
-        <div class="stat"><b>10K+</b><span>Projects scanned</span></div>
+        <div class="stat"><b>10</b><span>Projects scanned</span></div>
         <div class="stat"><b>95%</b><span>Detection accuracy</span></div>
         <div class="stat"><b>1 sec</b><span>Average scan</span></div>
       </div>
@@ -297,33 +297,11 @@
                 <b>⚠</b> Only .zip files are accepted
             </p>
 
-            <div class="select-row">
-
-                <span>Target structure:</span>
-
-                <select name="framework">
-                    <option value="flask">Flask</option>
-                    <option value="django">Django</option>
-                    <option value="fastapi">FastAPI</option>
-                </select>
-
-            </div>
-
             <button type="submit" class="btn-primary">
                 🔍 Analyze Project
             </button>
 
         </form>
-
-        <button
-    type="submit"
-    name="action"
-    value="structure"
-    class="btn-text"
-    style="justify-content:center;"
->
-    Check ZIP structure only, skip analysis →
-</button>
 
     </div>
 
@@ -349,6 +327,11 @@
       <div class="feature-icon">🗺</div>
       <h4>Architecture Map</h4>
       <p>See how your project structure compares to framework best practices.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✨</div>
+      <h4>AI Suggestion</h4>
+      <p>Get rewritten, framework-idiomatic code for every flagged function — ready to copy and ship.</p>
     </div>
   </div>
 </section>

@@ -189,6 +189,42 @@
   .security-strip .ic{color:var(--mint);flex-shrink:0;}
   .security-strip .t{font-size:13px;font-weight:600;color:var(--text);}
   .security-strip .s{font-size:12px;color:var(--text-dim);}
+
+  /* ============ FIX PANEL ============ */
+  .fix-panel{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:26px;margin-bottom:20px;}
+  .fix-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:6px;}
+  .fix-sub{font-size:12.5px;color:var(--text-dim);margin:0 0 18px;}
+  .fix-select-row{display:flex;align-items:center;gap:10px;}
+  .fix-select-row label{font-size:12.5px;color:var(--text-dim);font-weight:600;}
+  .fix-select-row select{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    padding:7px 10px;border-radius:7px;font-family:var(--sans);font-size:13px;cursor:pointer;
+  }
+  .fix-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .fix-tab{
+    font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--text-dim);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:99px;
+    padding:6px 13px;cursor:pointer;
+  }
+  .fix-tab.active{color:var(--mint);border-color:var(--mint-dim);background:rgba(62,207,142,.08);}
+  .fix-code-wrap{position:relative;}
+  .fix-code{
+    font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--text-dim);
+    background:var(--bg);border:1px solid var(--border-soft);border-radius:12px;
+    padding:18px 20px;overflow-x:auto;white-space:pre;margin:0;max-height:420px;overflow-y:auto;
+  }
+  .fix-code .kw{color:var(--blue);}
+  .fix-code .fn{color:var(--mint);}
+  .fix-code .str{color:var(--amber);}
+  .fix-code .cm{color:var(--text-faint);}
+  .fix-copy{
+    position:absolute;top:12px;right:12px;font-family:var(--sans);font-size:11.5px;font-weight:600;
+    color:var(--text-dim);background:var(--surface-2);border:1px solid var(--border);border-radius:7px;
+    padding:6px 11px;cursor:pointer;
+  }
+  .fix-copy:hover{color:var(--text);}
+  .fix-note{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:12.5px;color:var(--text-dim);}
+  .fix-note .ic{color:var(--mint);flex-shrink:0;margin-top:1px;}
 </style>
 </head>
 <body>
@@ -325,6 +361,38 @@
     </div>
   </div>
 
+  <!-- AI CODE FIX PANEL -->
+  <div class="fix-panel">
+    <div class="fix-head">
+      <div class="panel-title">AI Suggested Fix</div>
+      <div class="fix-select-row">
+        <label for="fixLang">Target structure:</label>
+        <select id="fixLang" onchange="renderFix()">
+          <option value="flask">Flask</option>
+          <option value="django">Django</option>
+          <option value="fastapi">FastAPI</option>
+        </select>
+      </div>
+    </div>
+    <p class="fix-sub">Improved version of the flagged code, rewritten to match idiomatic <span id="fixLangLabel">Flask</span> conventions.</p>
+
+    <div class="fix-tabs">
+      <button class="fix-tab active" data-issue="process_order" onclick="setIssue('process_order', this)">process_order()</button>
+      <button class="fix-tab" data-issue="handle_request" onclick="setIssue('handle_request', this)">handle_request()</button>
+      <button class="fix-tab" data-issue="validate_input" onclick="setIssue('validate_input', this)">validate_input()</button>
+    </div>
+
+    <div class="fix-code-wrap">
+      <button class="fix-copy" type="button" onclick="copyFix()">Copy code</button>
+      <pre class="fix-code" id="fixCode"></pre>
+    </div>
+
+    <div class="fix-note">
+      <span class="ic">✓</span>
+      <span id="fixNote">Docstring added, function split into smaller helpers, and route wrapped with basic input validation.</span>
+    </div>
+  </div>
+
   <!-- STRUCTURE DIFF -->
   <div class="diff-panel">
     <div class="diff-head">
@@ -364,6 +432,299 @@
 
 </div>
 <script>
+
+  // ==========================================
+  // AI SUGGESTED FIX — per-language code samples
+  // ==========================================
+
+  const FIX_SNIPPETS = {
+    flask: {
+      label: "Flask",
+      process_order: {
+        note: "Docstring added, logic split into three helpers, and the route now returns proper HTTP status codes instead of bare dicts.",
+        code:
+`<span class="kw">from</span> flask <span class="kw">import</span> Blueprint, request, jsonify
+
+orders_bp = Blueprint(<span class="str">"orders"</span>, __name__)
+
+
+<span class="cm"># Split into small, testable helpers instead of one 60+ line function</span>
+<span class="kw">def</span> <span class="fn">_validate_order</span>(payload: dict) -> <span class="kw">None</span>:
+    <span class="str">"""Raise ValueError if the order payload is missing required fields."""</span>
+    required = (<span class="str">"items"</span>, <span class="str">"customer_id"</span>)
+    missing = [f <span class="kw">for</span> f <span class="kw">in</span> required <span class="kw">if</span> f <span class="kw">not in</span> payload]
+    <span class="kw">if</span> missing:
+        <span class="kw">raise</span> ValueError(<span class="str">f"Missing fields: {missing}"</span>)
+
+
+<span class="kw">def</span> <span class="fn">_calculate_total</span>(items: list) -> float:
+    <span class="str">"""Sum line item price * quantity for the order."""</span>
+    <span class="kw">return</span> sum(item[<span class="str">"price"</span>] * item[<span class="str">"qty"</span>] <span class="kw">for</span> item <span class="kw">in</span> items)
+
+
+<span class="kw">def</span> <span class="fn">_persist_order</span>(payload: dict, total: float) -> dict:
+    <span class="str">"""Save the order and return the stored record."""</span>
+    <span class="cm"># db.session.add(...) / db.session.commit() goes here</span>
+    <span class="kw">return</span> {**payload, <span class="str">"total"</span>: total, <span class="str">"status"</span>: <span class="str">"created"</span>}
+
+
+<span class="kw">@orders_bp.route</span>(<span class="str">"/orders"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">process_order</span>():
+    <span class="str">"""Create a new order from the posted JSON payload.
+
+    Returns:
+        A JSON response with the created order and a 201 status,
+        or a 400 error if the payload is invalid.
+    """</span>
+    payload = request.get_json(force=<span class="kw">True</span>)
+    <span class="kw">try</span>:
+        _validate_order(payload)
+    <span class="kw">except</span> ValueError <span class="kw">as</span> exc:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(exc)}), 400
+
+    total = _calculate_total(payload[<span class="str">"items"</span>])
+    order = _persist_order(payload, total)
+    <span class="kw">return</span> jsonify(order), 201`
+      },
+      handle_request: {
+        note: "Docstring added describing params/return, and the bare except is narrowed to a specific exception.",
+        code:
+`<span class="kw">from</span> flask <span class="kw">import</span> request, jsonify
+
+
+<span class="kw">def</span> <span class="fn">handle_request</span>(endpoint: str) -> <span class="kw">tuple</span>:
+    <span class="str">"""Route an incoming request to the right handler.
+
+    Args:
+        endpoint: The logical endpoint name resolved from the URL.
+
+    Returns:
+        A (response, status_code) tuple ready to return from a view.
+    """</span>
+    <span class="kw">try</span>:
+        handler = ROUTES[endpoint]
+    <span class="kw">except</span> KeyError:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"unknown endpoint"</span>}), 404
+
+    <span class="kw">return</span> handler(request), 200`
+      },
+      validate_input: {
+        note: "Docstring added, and validation now raises a typed error instead of returning ambiguous booleans.",
+        code:
+`<span class="kw">def</span> <span class="fn">validate_input</span>(data: dict) -> dict:
+    <span class="str">"""Validate and normalize an incoming order payload.
+
+    Args:
+        data: Raw JSON body from the request.
+
+    Returns:
+        The cleaned payload.
+
+    Raises:
+        ValueError: If a required field is missing or malformed.
+    """</span>
+    <span class="kw">if not</span> data.get(<span class="str">"items"</span>):
+        <span class="kw">raise</span> ValueError(<span class="str">"items is required and cannot be empty"</span>)
+    <span class="kw">if not</span> isinstance(data.get(<span class="str">"customer_id"</span>), int):
+        <span class="kw">raise</span> ValueError(<span class="str">"customer_id must be an integer"</span>)
+    <span class="kw">return</span> data`
+      }
+    },
+
+    django: {
+      label: "Django",
+      process_order: {
+        note: "Rewritten as a class-based view with docstrings, and the total/save logic pulled into model/service helpers.",
+        code:
+`<span class="cm"># orders/services.py</span>
+<span class="kw">def</span> <span class="fn">calculate_total</span>(items) -> float:
+    <span class="str">"""Sum line item price * quantity for the order."""</span>
+    <span class="kw">return</span> sum(item[<span class="str">"price"</span>] * item[<span class="str">"qty"</span>] <span class="kw">for</span> item <span class="kw">in</span> items)
+
+
+<span class="cm"># orders/views.py</span>
+<span class="kw">from</span> rest_framework.views <span class="kw">import</span> APIView
+<span class="kw">from</span> rest_framework.response <span class="kw">import</span> Response
+<span class="kw">from</span> rest_framework <span class="kw">import</span> status
+<span class="kw">from</span> .serializers <span class="kw">import</span> OrderSerializer
+<span class="kw">from</span> .services <span class="kw">import</span> calculate_total
+
+
+<span class="kw">class</span> <span class="fn">ProcessOrderView</span>(APIView):
+    <span class="str">"""Create a new order from a validated payload."""</span>
+
+    <span class="kw">def</span> <span class="fn">post</span>(self, request):
+        <span class="str">"""Validate the payload, compute the total, and persist the order."""</span>
+        serializer = OrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=<span class="kw">True</span>)
+
+        total = calculate_total(serializer.validated_data[<span class="str">"items"</span>])
+        order = serializer.save(total=total, status=<span class="str">"created"</span>)
+
+        <span class="kw">return</span> Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)`
+      },
+      handle_request: {
+        note: "Converted to a dispatch method with a docstring and a specific exception instead of a broad catch.",
+        code:
+`<span class="kw">from</span> django.http <span class="kw">import</span> JsonResponse
+
+
+<span class="kw">class</span> <span class="fn">RequestDispatcher</span>:
+    <span class="str">"""Routes a request to the correct handler by endpoint name."""</span>
+
+    <span class="kw">def</span> <span class="fn">handle_request</span>(self, endpoint: str, request) -> JsonResponse:
+        <span class="str">"""Dispatch 'request' to the handler registered for 'endpoint'.
+
+        Args:
+            endpoint: Logical endpoint name.
+            request: The incoming Django request object.
+
+        Returns:
+            A JsonResponse from the resolved handler.
+        """</span>
+        <span class="kw">try</span>:
+            handler = self.routes[endpoint]
+        <span class="kw">except</span> KeyError:
+            <span class="kw">return</span> JsonResponse({<span class="str">"error"</span>: <span class="str">"unknown endpoint"</span>}, status=404)
+
+        <span class="kw">return</span> handler(request)`
+      },
+      validate_input: {
+        note: "Replaced with a DRF serializer, which gives you validation, docs, and error messages for free.",
+        code:
+`<span class="cm"># orders/serializers.py</span>
+<span class="kw">from</span> rest_framework <span class="kw">import</span> serializers
+
+
+<span class="kw">class</span> <span class="fn">OrderItemSerializer</span>(serializers.Serializer):
+    <span class="str">"""A single line item within an order."""</span>
+    price = serializers.FloatField(min_value=0)
+    qty = serializers.IntegerField(min_value=1)
+
+
+<span class="kw">class</span> <span class="fn">OrderSerializer</span>(serializers.Serializer):
+    <span class="str">"""Validates and normalizes an incoming order payload."""</span>
+    customer_id = serializers.IntegerField()
+    items = OrderItemSerializer(many=<span class="kw">True</span>, allow_empty=<span class="kw">False</span>)`
+      }
+    },
+
+    fastapi: {
+      label: "FastAPI",
+      process_order: {
+        note: "Rewritten as an async route with Pydantic models — validation, docstrings, and typed responses come built in.",
+        code:
+`<span class="kw">from</span> fastapi <span class="kw">import</span> APIRouter, HTTPException
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field
+
+router = APIRouter()
+
+
+<span class="kw">class</span> <span class="fn">OrderItem</span>(BaseModel):
+    price: float = Field(gt=0)
+    qty: int = Field(gt=0)
+
+
+<span class="kw">class</span> <span class="fn">OrderIn</span>(BaseModel):
+    customer_id: int
+    items: list[OrderItem]
+
+
+<span class="kw">class</span> <span class="fn">OrderOut</span>(OrderIn):
+    total: float
+    status: str
+
+
+<span class="kw">def</span> <span class="fn">calculate_total</span>(items: list[OrderItem]) -> float:
+    <span class="str">"""Sum line item price * quantity for the order."""</span>
+    <span class="kw">return</span> sum(item.price * item.qty <span class="kw">for</span> item <span class="kw">in</span> items)
+
+
+<span class="kw">@router.post</span>(<span class="str">"/orders"</span>, response_model=OrderOut, status_code=201)
+<span class="kw">async def</span> <span class="fn">process_order</span>(order: OrderIn) -> OrderOut:
+    <span class="str">"""Create a new order.
+
+    Pydantic validates the shape of 'order' before this runs, so no
+    manual field checks are needed here.
+    """</span>
+    total = calculate_total(order.items)
+    <span class="kw">return</span> OrderOut(**order.dict(), total=total, status=<span class="str">"created"</span>)`
+      },
+      handle_request: {
+        note: "Turned into an async dependency with a docstring, raising HTTPException instead of a silent error dict.",
+        code:
+`<span class="kw">from</span> fastapi <span class="kw">import</span> HTTPException
+
+
+<span class="kw">async def</span> <span class="fn">handle_request</span>(endpoint: str, routes: dict) -> <span class="kw">dict</span>:
+    <span class="str">"""Dispatch to the handler registered for 'endpoint'.
+
+    Args:
+        endpoint: Logical endpoint name.
+        routes: Mapping of endpoint name to async handler callables.
+
+    Returns:
+        The handler's result.
+
+    Raises:
+        HTTPException: 404 if no handler is registered for the endpoint.
+    """</span>
+    handler = routes.get(endpoint)
+    <span class="kw">if</span> handler <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">raise</span> HTTPException(status_code=404, detail=<span class="str">"unknown endpoint"</span>)
+    <span class="kw">return await</span> handler()`
+      },
+      validate_input: {
+        note: "Manual validation replaced with a Pydantic model — invalid input is rejected automatically with a 422.",
+        code:
+`<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field
+
+
+<span class="kw">class</span> <span class="fn">OrderItem</span>(BaseModel):
+    <span class="str">"""A single validated line item."""</span>
+    price: float = Field(gt=0)
+    qty: int = Field(gt=0)
+
+
+<span class="kw">class</span> <span class="fn">OrderIn</span>(BaseModel):
+    <span class="str">"""A validated, normalized order payload."""</span>
+    customer_id: int
+    items: list[OrderItem] = Field(min_length=1)`
+      }
+    }
+  };
+
+  let currentIssue = "process_order";
+
+  function setIssue(issue, btn) {
+    currentIssue = issue;
+    document.querySelectorAll(".fix-tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    renderFix();
+  }
+
+  function renderFix() {
+    const lang = document.getElementById("fixLang").value;
+    const data = FIX_SNIPPETS[lang][currentIssue];
+    document.getElementById("fixLangLabel").textContent = FIX_SNIPPETS[lang].label;
+    document.getElementById("fixCode").innerHTML = data.code;
+    document.getElementById("fixNote").textContent = data.note;
+  }
+
+  function copyFix() {
+    const codeEl = document.getElementById("fixCode");
+    const text = codeEl.textContent;
+    navigator.clipboard.writeText(text)
+      .then(() => {
+        const btn = document.querySelector(".fix-copy");
+        const original = btn.textContent;
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      })
+      .catch(() => alert("Unable to copy code."));
+  }
+
+  renderFix();
 
   // ==========================================
   // 1. EXPORT REPORT
