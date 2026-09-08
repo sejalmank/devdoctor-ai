@@ -1,597 +1,228 @@
-DevDoctor AI 🩺
+<div align="center">
+
+# 🩺 DevDoctor AI
 
-DevDoctor AI is a web-based Python project analyzer that helps
-developers inspect a complete project from a ZIP file, understand its
-structure, detect code and security issues, measure code quality, and
-generate automated improvement suggestions.
+**AI-assisted Python project analyzer for code quality, security, architecture, and project health — all from a ZIP upload.**
 
-The project is built with Python + Flask and provides a modern
-browser-based analysis dashboard.
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](#license)
+[![Status](https://img.shields.io/badge/Status-Active%20Development-yellow)](#roadmap)
 
-✨ What DevDoctor AI Does
+[Overview](#-overview) • [Features](#-features) • [How It Works](#-how-it-works) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [Health Score](#-how-the-health-score-is-calculated) • [Roadmap](#-roadmap)
 
-DevDoctor AI lets you upload a Python project as a .zip file and
-automatically analyzes it.
+</div>
+
+---
 
-Main workflow
+## 📖 Overview
 
-Upload ZIP
-   ↓
-Extract Project
-   ↓
-Detect Project / Framework
-   ↓
-Analyze Project Structure
-   ↓
-Scan Python Code
-   ↓
-Check Security Issues
-   ↓
-Analyze Code Quality
-   ↓
-Calculate Health Score
-   ↓
-Generate Summary & Badges
-   ↓
-Show Issues + Suggested Fixes
-   ↓
-Generate Fixed Code / Project Structure
+**DevDoctor AI** is a self-contained Flask web app that performs a full static-analysis "diagnostic" on any Python project. Upload a `.zip` of your codebase, and DevDoctor AI extracts it, walks every file with Python's own `ast` module, and returns a structured report covering:
 
-🚀 Features
+- Code quality and complexity
+- Security vulnerabilities (with fix suggestions)
+- Architecture and recommended-structure compliance (Flask / Django / FastAPI aware)
+- An overall project **Health Score**
 
-📦 ZIP Project Analyzer
+No third-party linting service or external API — the entire analysis pipeline (AST parsing, security rule engine, code-smell detection, structure comparison, and the auto-fix generator) is implemented from scratch in Python.
 
-Accepts ZIP project uploads.
+> Built to answer one question fast: *"Is this codebase actually production-ready, or does it just look that way?"*
 
-Extracts the uploaded project automatically.
+---
 
-Scans Python files across the project.
+## ✨ Features
 
-Builds a visual project file tree.
+### 🔍 Static Code Analysis (AST-based)
+- Parses every `.py` file with Python's built-in `ast` module (not regex guesswork) to count functions, classes, imports, and dependencies
+- Tracks docstring coverage, longest function, largest file, and total lines of code
+- Flags syntax errors safely (a broken file never crashes the scan)
 
-🌳 Project Structure Validation
+### 🛡️ Security Scanner
+- 15+ built-in vulnerability rules, each with a severity rating and a concrete fix recommendation:
 
-DevDoctor AI checks whether a project contains recommended files and
-folders.
+  | Category | Examples Detected |
+  |---|---|
+  | Code execution risk | `eval()`, `exec()`, `os.system()`, `shell=True` |
+  | Unsafe deserialization | `pickle.load()`, `yaml.load()` |
+  | Hardcoded secrets | Passwords, API keys, AWS keys, GitHub tokens |
+  | Weak cryptography | MD5 / SHA1 hashing |
+  | Insecure config | `debug=True` in production |
+  | Process handling | `subprocess.Popen()` / `subprocess.call()` |
 
-The application currently supports structure detection for:
+### 🧹 Code Smell Detection
+- AST-based checks (via a custom `NodeVisitor`) for:
+  - Long functions (>50 lines)
+  - Functions with too many parameters (>5)
+  - Missing docstrings on functions/classes
+  - Bare `except:` blocks
+  - Oversized classes (>300 lines)
 
-Flask
+### 🏗️ Architecture & Structure Advisor
+- Auto-detects the project's framework (**Flask**, **Django**, or **FastAPI**) from file signatures
+- Compares the uploaded structure against the recommended layout for that framework
+- Highlights missing conventional files/folders (e.g. `models.py`, `routes.py`, `templates/`)
+- Can **auto-generate the missing structure** and package the corrected project into a downloadable fixed ZIP
 
-Django
+### 🩹 Auto-Fix Engine
+- Rewrites unsafe patterns (`eval`, `exec`, `os.system`, etc.) with safer alternatives and inline explanations
+- Detects likely-unused imports
+- Generates a before/after diff for every flagged issue
 
-FastAPI
+### 🤖 AI-Style Executive Summary
+- Synthesizes raw scan stats into a plain-language **Strengths / Weaknesses / Recommendations** summary
+- Awards achievement badges (e.g. *Secure Coder*, *Syntax Master*, *Documentation Hero*) based on scan results
 
-Generic Python projects
+### 📊 Health Score
+- A single 0–100 score that summarizes overall project health (see [formula](#-how-the-health-score-is-calculated) below)
 
-It can identify missing items such as:
+### 📦 Reports
+- Every scan is written to `reports/before_fix.json` for auditability
+- Structure-only mode available for a fast compliance check without a full code scan
 
-README.md
-requirements.txt
-.gitignore
-templates/
-static/
-tests/
+---
 
-and framework-specific folders such as:
+## ⚙️ How It Works
 
-routers/
-models/
-schemas/
+```
+1. Upload .zip  ──►  2. Extract & validate  ──►  3. Walk project (AST parse each .py file)
+                                                          │
+        ┌─────────────────────────────────────────────────┤
+        ▼                         ▼                        ▼
+  Security Scanner        Code Smell Detector      Architecture Advisor
+  (regex rule engine)     (ast.NodeVisitor)         (structure comparison)
+        │                         │                        │
+        └─────────────────────────┴────────────────────────┘
+                                   ▼
+                     4. Aggregate stats → Health Score
+                                   ▼
+                5. AI Summary + Badges + Auto-Fix suggestions
+                                   ▼
+                   6. Render full diagnostic report (or
+                      download an auto-corrected project ZIP)
+```
 
-for FastAPI projects.
+---
 
-🔍 Python Code Scanning
+## 🧰 Tech Stack
 
-The scanner collects project statistics including:
+| Layer | Technology |
+|---|---|
+| Backend | Python 3, Flask 3.1 |
+| Analysis Engine | Python `ast` module, `re` (regex rule engine) |
+| Templating | Jinja2 |
+| Frontend | Vanilla HTML / CSS / JavaScript |
+| Data | JSON report snapshots (`reports/before_fix.json`) |
 
-Number of Python files
+**Core dependencies** (`requirements.txt`): `Flask`, `Werkzeug`, `Jinja2`, `MarkupSafe`, `click`, `itsdangerous`, `blinker`, `requests`.
 
-Functions
+---
 
-Classes
+## 📁 Project Structure
 
-Lines of code
-
-Imports
-
-TODO/FIXME comments
-
-Empty Python files
-
-Syntax errors
-
-Docstrings
-
-Average lines per file
-
-🛡️ Security Analysis
-
-DevDoctor AI checks Python source code for potentially unsafe patterns,
-including:
-
-eval()
-
-exec()
-
-os.system()
-
-shell=True
-
-pickle.load()
-
-yaml.load()
-
-Hardcoded passwords
-
-Possible API keys
-
-AWS access keys
-
-GitHub tokens
-
-Debug mode
-
-Weak MD5/SHA1 hashing
-
-Risky subprocess usage
-
-Detected issues are assigned severity levels such as:
-
-Critical
-High
-Medium
-Low
-
-📊 Code Quality Analysis
-
-Each Python file can be evaluated for:
-
-Overall quality
-
-Maintainability
-
-Complexity
-
-Security
-
-Readability
-
-Function documentation
-
-Long functions
-
-❤️ Project Health Score
-
-The application calculates a project health score using detected project
-characteristics such as:
-
-Classes
-
-Functions
-
-Syntax errors
-
-Empty files
-
-TODO/FIXME comments
-
-The score is displayed in the analysis dashboard.
-
-🤖 Automated Summary
-
-DevDoctor AI generates a report containing:
-
-Project strengths
-
-Weaknesses
-
-Recommendations
-
-Examples include recommendations to improve documentation, refactor long
-functions, and remove unfinished TODO items.
-
-🛠️ Auto-Fix Engine
-
-The project contains an automated code-fixing engine that can:
-
-Parse Python code with AST
-
-Detect certain unsafe patterns
-
-Flag safer alternatives
-
-Remove some unused imports using a basic heuristic
-
-Identify hardcoded passwords/API keys
-
-Generate an auto-fixed version of supported code
-
-Auto-fix output should always be reviewed by a developer before being
-used in production.
-
-🔄 Diff Generation
-
-When an issue has a generated fix, DevDoctor AI can create a difference
-between:
-
-Original Code
-      ↓
-Fixed Code
-      ↓
-Generated Diff
-
-🏗️ Architecture Analysis
-
-The project includes architecture-advisor functionality for analyzing
-the uploaded project structure and producing an architecture score.
-
-📥 Structure Fixing & ZIP Creation
-
-The project contains modules for:
-
-Generating missing project structure
-
-Creating a downloadable ZIP of generated/fixed project content
-
-🖥️ Application Pages
-
-The Flask application currently includes these main templates:
-
-templates/
-├── index.html
-├── loading.html
-├── result.html
-├── structure_result.html
-└── structure_fixed.html
-
-Home Page
-
-The home page is where the user uploads a ZIP project and starts an
-analysis.
-
-Analysis Result
-
-The result page displays information such as:
-
-Health score
-
-Project statistics
-
-Security findings
-
-Code quality
-
-Architecture information
-
-Detected issues
-
-AI-style summary
-
-Fixed code
-
-Project structure
-
-Structure Validation
-
-A separate structure-analysis page shows:
-
-Detected backend/framework
-
-Current project structure
-
-Recommended structure
-
-Missing files/folders
-
-Structure score
-
-Explanations and suggested fixes
-
-📁 Project Structure
-
-The important application source is organized approximately as follows:
-
-DevDoctor-AI/
-│
-├── analyzer/
-│
-├── scanner/
-│   ├── ai_explainer.py
-│   ├── ai_fixer.py
-│   ├── ai_summary.py
-│   ├── architecture_advisor.py
-│   ├── badge_engine.py
-│   ├── code_quality.py
-│   ├── code_smells.py
-│   ├── diff_engine.py
-│   ├── extractor.py
-│   ├── health.py
-│   ├── issue_detector.py
-│   ├── scanner.py
-│   ├── security_analyzer.py
-│   ├── structure_analyzer.py
-│   ├── structure_checker.py
-│   ├── structure_fixer.py
-│   └── zip_creator.py
-│
-├── static/
-│   ├── js/
-│   ├── loading.css
-│   ├── result.css
-│   └── static.css
-│
-├── templates/
-│   ├── index.html
-│   ├── loading.html
-│   ├── result.html
-│   ├── structure_result.html
-│   └── structure_fixed.html
-│
-├── uploads/
-├── extracted/
-├── reports/
-│
-├── app.py
-├── config.py
+```
+devdoctor-ai/
+├── app.py                      # Flask entrypoint & orchestration
+├── config.py                   # Paths & secret key config
 ├── requirements.txt
-└── README.md
+├── scanner/
+│   ├── scanner.py              # Core project walker (AST parsing, stats, tech detection)
+│   ├── security_analyzer.py    # 15+ rule vulnerability scanner
+│   ├── code_smells.py          # AST NodeVisitor for code smells
+│   ├── issue_detector.py       # Syntax errors, TODOs, aggregated issues
+│   ├── code_quality.py         # Per-file quality scoring
+│   ├── architecture_advisor.py # Architecture score & recommendations
+│   ├── structure_checker.py    # Framework detection + required-file comparison
+│   ├── structure_analyzer.py   # Uploaded structure breakdown
+│   ├── structure_fixer.py      # Generates missing files/folders
+│   ├── ai_fixer.py             # Auto-fix / safe rewrite engine
+│   ├── ai_summary.py           # Strengths/weaknesses/recommendations
+│   ├── ai_explainer.py         # Human-readable "why this matters" text
+│   ├── badge_engine.py         # Achievement badge logic
+│   ├── diff_engine.py          # Before/after fix diffs
+│   └── zip_creator.py          # Packages corrected project for download
+├── templates/                  # index, loading, result, structure pages
+└── static/                     # CSS/JS for the UI
+```
 
-venv/, generated extraction folders, uploaded ZIPs, cache files, and
-other runtime artifacts should generally not be committed to GitHub.
+---
 
-⚙️ Technologies Used
+## 🚀 Getting Started
 
-Technology   Purpose
+```bash
+# 1. Clone the repository
+git clone https://github.com/sejalmank/devdoctor-ai.git
+cd devdoctor-ai
 
-Python       Backend and analysis engine
-Flask        Web framework
-Jinja2       Dynamic HTML rendering
-Python AST   Python source-code analysis
-HTML5        Application interface
-CSS3         Styling and responsive UI
-JavaScript   Client-side interactions
-Git          Version control
-GitHub       Repository hosting
-
-📦 Python Dependencies
-
-The uploaded project currently contains these main dependencies:
-
-Flask==3.1.3
-Jinja2==3.1.6
-MarkupSafe==3.0.3
-Werkzeug==3.1.8
-click==8.4.2
-blinker==1.9.0
-itsdangerous==2.2.0
-requests==2.34.2
-urllib3==2.7.0
-certifi==2026.6.17
-charset-normalizer==3.4.7
-idna==3.18
-colorama==0.4.6
-
-Install them with:
-
-pip install -r requirements.txt
-
-💻 Installation
-
-1. Clone the repository
-
-git clone https://github.com/sejalmank/DevDoctor-AI.git
-cd DevDoctor-AI
-
-2. Create a virtual environment
-
-On Windows:
-
+# 2. Create and activate a virtual environment
 python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
 
-Activate it:
-
-venv\Scripts\activate
-
-On macOS/Linux:
-
-python3 -m venv venv
-source venv/bin/activate
-
-3. Install dependencies
-
+# 3. Install dependencies
 pip install -r requirements.txt
 
-4. Start the Flask application
-
+# 4. Run the app
 python app.py
+```
 
-Then open:
+Then open **http://127.0.0.1:5000** and upload a `.zip` of any Python project to see the full diagnostic report.
 
-http://127.0.0.1:5000
+---
 
-🔎 How to Use
+## 🧮 How the Health Score Is Calculated
 
-Step 1 --- Upload a Project
+DevDoctor AI starts every project at a baseline of **100** and applies weighted deductions:
 
-Open DevDoctor AI and select a Python project ZIP file.
+```python
+score  = 100
+score -= classes         * 2     # more classes = more surface area to maintain
+score -= functions       // 10   # complexity penalty scales with function count
+score -= syntax_errors   * 10    # heavily penalized — breaks parsing entirely
+score -= empty_files     * 3
+score -= todos           * 1
+score  = max(score, 0)
+```
 
-Step 2 --- Start Analysis
+A separate **Architecture Score** (also out of 100) deducts points independently for missing conventional files, e.g. `-10` for no `README.md`, `-8` for no `requirements.txt`, scaling with how many recommended structural elements are missing for the detected framework.
 
-The application extracts the project and scans its contents.
+---
 
-Step 3 --- Review Project Structure
+## 🗺️ Roadmap
 
-DevDoctor AI detects the project type/framework and compares the project
-with the recommended structure.
+- [ ] Wire in `analyzer/` module (experimental AI-engine + report generator, not yet integrated into the main pipeline)
+- [ ] Replace in-memory `current_project` global state with per-session storage
+- [ ] Add automated tests (pytest) for the scanner and security rule engine
+- [ ] Multi-language support beyond Python
+- [ ] Optional integration with real linters (`bandit`, `pylint`) alongside the custom rule engine
+- [ ] Dockerize for one-command deployment
+- [ ] Persist scan history to a database instead of a single JSON snapshot
 
-Step 4 --- Review Code Analysis
+---
 
-Check:
+## ⚠️ Known Limitations
 
-Health score
+- Project state (`current_project`) is currently held in a single global dict — fine for local/demo use, not safe for concurrent multi-user deployment yet
+- The auto-fix engine performs safe, pattern-based rewrites; it is not a full refactoring tool
+- Security rules are regex-based, so they catch common patterns but aren't a replacement for a dedicated SAST tool in production pipelines
 
-Code statistics
+*(Documenting known limitations honestly rather than hiding them — this project is a working prototype, and the roadmap above reflects the next real steps.)*
 
-Security findings
+---
 
-Quality reports
+## 🤝 Contributing
 
-Architecture analysis
+Contributions, issues, and feature requests are welcome. Feel free to check the [issues page](https://github.com/sejalmank/devdoctor-ai/issues) or open a PR.
 
-Detected issues
+## 📄 License
 
-Step 5 --- Review Fixes
+This project is licensed under the MIT License.
 
-For supported issues, the application generates suggested fixed code and
-diffs.
+## 👩‍💻 Author
 
-Step 6 --- Improve the Project
+**Sejal Mankar**
+GitHub: [@sejalmank](https://github.com/sejalmank)
 
-Use the recommendations and structure-fixing workflow to improve the
-project.
+---
 
-🧪 Example Supported Flask Structure
-
-A recommended Flask project can look like:
-
-project/
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── scanner/
-├── templates/
-├── static/
-└── tests/
-
-🧪 Example Django Structure
-
-project/
-├── manage.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── templates/
-├── static/
-└── app/
-
-⚡ Example FastAPI Structure
-
-project/
-├── main.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── routers/
-├── models/
-└── schemas/
-
-🧠 Why DevDoctor AI?
-
-Large projects can contain hundreds of files, making it difficult to
-manually find structural problems, security risks, and maintainability
-issues.
-
-DevDoctor AI brings several checks together into one workflow:
-
-Structure
-   +
-Code Quality
-   +
-Security
-   +
-Architecture
-   +
-Automated Suggestions
-   =
-Project Health Report
-
-The goal is to make project diagnostics easier for students,
-beginners, and developers.
-
-🔐 Security Note
-
-DevDoctor AI is a static-analysis and developer-assistance tool. Its
-security checks are based on patterns and heuristics and do not
-guarantee that a project is completely secure.
-
-Always manually review:
-
-Credentials
-
-Authentication
-
-Authorization
-
-User input
-
-Dependencies
-
-Database queries
-
-Deployment configuration
-
-Generated fixes
-
-Never upload real secrets, production credentials, API keys, or private
-certificates to an analysis environment unless the environment is
-explicitly designed and secured for that purpose.
-
-⚠️ Auto-Fix Disclaimer
-
-Automatically generated code can be incomplete or incorrect.
-
-Always:
-
-Review the generated code.
-
-Run your tests.
-
-Run a linter/static analyzer.
-
-Check application behavior.
-
-Review security implications.
-
-before deploying changes to production.
-
-🔮 Future Improvements
-
-Planned improvements for DevDoctor AI include:
-
-More advanced AI-powered code explanations
-
-Improved automatic code fixing
-
-Complete missing-file generation
-
-Download fixed projects as ZIP
-
-More framework support
-
-Advanced security analysis
-
-Better architecture recommendations
-
-Project-to-project comparison
-
-More detailed reports
-
-Automated testing integration
-
-Deployment-ready project diagnostics
-
-📌 Development Status
-
-DevDoctor AI is under active development.
-
-The current repository contains the core Flask application, project
-scanner, structure validation, security checks, quality analysis, issue
-detection, automated fixing, reporting, and related UI components.
-
-👩‍💻 Author
-
-Sejal Mankar
-
-GitHub: https://github.com/sejalmank
+<div align="center">
+<sub>Built to make "is my code actually good?" a 5-second question instead of a code-review meeting.</sub>
+</div>
